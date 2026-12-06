@@ -15,9 +15,26 @@
 6. 有特定交互（目前是旋转和平移）的结点命名为"interactive_【文件名称】_【部件】"，需要传递的数据interactive.js
 7. 效果展示：店外看整店、店内可切楼层 / 方向键漫游 / 滚轮缩放，点商品可看详情并加购：
 
+环境及店面选择
+
 ![环境及店面选择](src/assets/pages_preview/1.webp)
+
+放置家具及环境布置-1层
+
 ![放置家具及环境布置-1层](src/assets/pages_preview/2.webp)
+
+放置家具及环境布置-2层
+
 ![放置家具及环境布置-2层](src/assets/pages_preview/3.webp)
+
+上架商品
+
 ![上架商品](src/assets/pages_preview/4.webp)
+
+效果展示-1层
+
 ![效果展示-1层](src/assets/pages_preview/5.webp)
+
+效果展示-2层
+
 ![效果展示-2层](src/assets/pages_preview/6.webp)
