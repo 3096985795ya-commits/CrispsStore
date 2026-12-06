@@ -1,0 +1,518 @@
+// ============================================================================
+// style.scss —— 全局样式
+//
+// 颜色全部来自 variable.scss 里的 $c-* 变量，会跟着 html.night / html.day 切换：
+//   · 白天 / 黑夜用到的色值只在 variable.scss 里定义一次
+//   · 这里（以及所有组件里）不要再写死颜色
+// ============================================================================
+@use './theme.scss';
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  background: $c-sky-day;
+  color: $c-text;
+}
+
+/* ---------------------------------------------------------------
+ * 全局滚动条：细、圆角、半透蓝，悬停变深；兼容 WebKit 与 Firefox
+ * ------------------------------------------------------------- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: $c-scrollbar-thumb transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  border-radius: 999px;
+  background-color: $c-scrollbar-thumb;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: $c-scrollbar-thumb-hover;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* ---------------------------------------------------------------
+ * 公共悬浮提示
+ * 用法：给任意元素加 data-tip="提示文字"，鼠标移上去从下方淡入
+ * 可选：data-tip-pos="end"（靠右对齐，适合贴右边缘的控件）
+ *       data-tip-theme="night"（深色气泡；默认跟随当前皮肤）
+ * ------------------------------------------------------------- */
+[data-tip] {
+  position: relative;
+}
+
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  z-index: 20;
+  padding: 4px 9px;
+  border-radius: 8px;
+  /* 默认：跟随皮肤的气泡 */
+  background: $c-tip-bg;
+  border: 1px solid $c-tip-border;
+  box-shadow: $c-tip-shadow;
+  color: $c-text;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+  transform: translate(-50%, -4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+/* 显式指定深色气泡（不受当前皮肤影响） */
+[data-tip][data-tip-theme='night']::after {
+  background: $c-tip-night-bg;
+  border: 1px solid $c-tip-night-border;
+  box-shadow: $c-tip-night-shadow;
+  color: $c-tip-night-text;
+}
+
+[data-tip]:hover::after,
+[data-tip]:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+[data-tip][data-tip-pos='end']::after {
+  left: auto;
+  right: 0;
+  transform: translateY(-4px);
+}
+
+[data-tip][data-tip-pos='end']:hover::after,
+[data-tip][data-tip-pos='end']:focus-visible::after {
+  transform: translateY(0);
+}
+
+/* 右侧显示：气泡放在元素右边、纵向居中 */
+[data-tip][data-tip-pos='right']::after {
+  top: 50%;
+  left: calc(100% + 8px);
+  transform: translate(-4px, -50%);
+}
+
+[data-tip][data-tip-pos='right']:hover::after,
+[data-tip][data-tip-pos='right']:focus-visible::after {
+  transform: translate(0, -50%);
+}
+
+/* ---------------------------------------------------------------
+ * 公共按钮
+ * 默认是「次按钮」（描边、透明底），加 --primary 变蓝底主按钮：
+ *   <button class="btn">取消</button>                          次按钮 32px
+ *   <button class="btn btn--primary">确认</button>              主按钮
+ *   <button class="btn btn--sm">重命名</button>                 小号 24px
+ *   <button class="btn btn--primary btn--block">下一步</button> 整行 36px
+ * 组件里只用本地 class 覆盖尺寸 / 布局（宽度、flex、定位）
+ * ------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 16px;
+  border: 1px solid $c-border-strong;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  cursor: pointer;
+  transition: none;
+
+  /* 主按钮：和「下一步 / 确认 / 结账」用同一套蓝 */
+  &--primary {
+    border-color: transparent;
+    background: $c-accent-grad;
+    color: $c-text-on-accent;
+    box-shadow: 0 6px 14px $c-accent-glow;
+  }
+
+  /* 整行大按钮：面板底部的「下一步 / 效果展示 / 上一步」 */
+  &--block {
+    display: flex;
+    width: 100%;
+    height: 36px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    letter-spacing: 0.06em;
+    transition: transform 0.15s ease, filter 0.15s ease;
+
+    &:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+    }
+
+    &.btn--primary {
+      box-shadow: 0 8px 18px $c-accent-glow;
+    }
+  }
+
+  /* 小号：列表 / 选商品里的小按钮 */
+  &--sm {
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 8px;
+    font-size: 12px;
+
+    &.btn--primary {
+      box-shadow: none;
+    }
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    background: $c-disabled-bg;
+    color: $c-disabled-text;
+    box-shadow: none;
+  }
+}
+
+/* ---------------------------------------------------------------
+ * 左侧浮动面板（CreateStore / StorePreviewPanel 共用）
+ * .side-panel 是外壳，里面只有标题 / 提示 / 列表 / 空态这几块是通用的，
+ * 各自特有的东西（分类 tab、搜索栏、底部按钮…）留在组件自己的 class 里
+ * ------------------------------------------------------------- */
+.side-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 20vw;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 12px;
+  background: $c-panel-bg;
+  border: 1px solid $c-border;
+  box-shadow: $c-panel-shadow;
+  color: $c-text;
+  font-size: 13px;
+  user-select: none;
+
+  /* 上边那块不跟着列表一起滚 */
+  &__head {
+    flex: 0 0 auto;
+  }
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  &__hint {
+    margin: 0 0 8px;
+    font-size: 11.5px;
+    opacity: 0.72;
+    line-height: 1.5;
+  }
+
+  /* 两列缩略图网格（自己滚动） */
+  &__list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    justify-items: center;
+    gap: 10px;
+    padding: 2px 2px 6px;
+  }
+
+  &__empty {
+    grid-column: 1 / -1;
+    margin: 4px 0;
+    font-size: 12px;
+    opacity: 0.6;
+  }
+
+  /* 底部按钮区（带一条分隔线） */
+  &__foot {
+    flex: 0 0 auto;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid $c-border-soft;
+  }
+
+  /* 两个整行按钮并排（上一步 + 效果展示） */
+  &__foot--row {
+    display: flex;
+    gap: 8px;
+
+    .btn--block {
+      flex: 1 1 0;
+      width: auto;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------
+ * 缩略图卡片（模型 / 商品）：.thumb-card 外壳 + __img / __empty / __name / __price
+ * 选中态、删除钮这类只有某个面板才有的东西留在组件里
+ * ------------------------------------------------------------- */
+.thumb-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid $c-border-card;
+  background: $c-card-bg;
+  box-shadow: $c-card-shadow;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    border-color: $c-border-hover;
+    box-shadow: $c-card-shadow-hover;
+  }
+
+  &__img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    filter: $c-thumb-filter;
+
+    img {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+  }
+
+  &__empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    font-size: 10.5px;
+    opacity: 0.45;
+  }
+
+  &__name {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    color: $c-text-strong;
+    pointer-events: none;
+  }
+
+  &__price {
+    display: block;
+    margin-top: 1px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    color: $c-warm;
+    pointer-events: none;
+  }
+
+  /* 名字下方还有内容时，底边留窄一点 */
+  &--named {
+    padding-bottom: 2px;
+  }
+}
+
+/* ---------------------------------------------------------------
+ * Element Plus 输入框：悬浮 / 聚焦都不变色
+ * （--el-* 那套变量在 variable.scss 里按皮肤定义好了）
+ * ------------------------------------------------------------- */
+.el-input,
+.el-textarea,
+.el-select {
+  --el-input-border-color: var(--el-border-color);
+  --el-input-hover-border-color: var(--el-border-color);
+  --el-input-focus-border-color: var(--el-border-color);
+  --el-input-bg-color: var(--el-fill-color-blank);
+  --el-input-text-color: var(--el-text-color-regular);
+  --el-input-placeholder-color: var(--el-text-color-placeholder);
+}
+
+/* 圆角统一，也顺手去掉 hover / focus 的阴影变化 */
+.el-input__wrapper,
+.el-select__wrapper {
+  border-radius: 9px;
+  transition: none;
+}
+
+/* ---------------------------------------------------------------
+ * Element Plus 弹窗（ElMessageBox / el-dialog）适配本项目风格
+ * 用法：ElMessageBox.confirm(msg, title, { customClass: 'crisps-confirm' })
+ *       <el-dialog class="crisps-dialog">
+ * 白天 / 黑夜的配色全部走变量，弹窗本身不用再区分皮肤
+ * ------------------------------------------------------------- */
+.crisps-confirm {
+  max-width: 380px;
+  padding: 18px 20px 14px;
+  border-radius: 14px;
+  background: $c-panel-bg;
+  border: 1px solid $c-border-strong;
+  box-shadow: $c-panel-shadow;
+  color: $c-text;
+}
+
+.crisps-confirm .el-message-box__header {
+  padding: 0 0 8px;
+}
+
+.crisps-confirm .el-message-box__title {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: $c-text;
+}
+
+.crisps-confirm .el-message-box__content {
+  padding: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: $c-text-soft;
+}
+
+.crisps-confirm .el-message-box__message p {
+  margin: 0;
+}
+
+.crisps-confirm .el-message-box__btns {
+  padding-top: 14px;
+  gap: 8px;
+}
+
+/* Element Plus 弹窗里的按钮：直接复用公共的 .btn / .btn--primary */
+.crisps-confirm .el-button {
+  @extend .btn;
+  color: $c-text-soft; // 弹窗正文比面板字略浅
+}
+
+.crisps-confirm .el-button--primary {
+  @extend .btn--primary;
+  box-shadow: 0 8px 18px $c-accent-glow;
+}
+
+.crisps-confirm .el-message-box__headerbtn {
+  top: 12px;
+  right: 12px;
+}
+
+/* ---------------- el-dialog（店铺信息这类表单弹窗） ---------------- */
+.crisps-dialog {
+  border-radius: 14px;
+  background: $c-panel-bg;
+  border: 1px solid $c-border-strong;
+  box-shadow: $c-panel-shadow;
+  color: $c-text;
+}
+
+.crisps-dialog .el-dialog__title {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: $c-text;
+}
+
+.crisps-dialog .el-dialog__header {
+  padding: 16px 18px 8px;
+  text-align: center;
+}
+
+.crisps-dialog .el-dialog__body {
+  padding: 6px 18px 4px;
+}
+
+.crisps-dialog .el-dialog__footer {
+  padding: 8px 18px 16px;
+}
+
+.crisps-dialog .el-form-item {
+  margin-bottom: 12px;
+}
+
+.crisps-dialog .el-form-item__label {
+  color: $c-text-soft;
+  font-size: 12.5px;
+}
+
+/* ---------------------------------------------------------------
+ * Element Plus 下拉列表（el-select 的 popper 是 teleport 到 body 的，
+ * 拿不到面板上的 CSS 变量，所以单独写一套）
+ * 用法：<el-select popper-class="crisps-select-popper">
+ * ------------------------------------------------------------- */
+.crisps-select-popper {
+  border-radius: 10px;
+  border: 1px solid $c-border-strong;
+  box-shadow: $c-panel-shadow;
+  background: $c-panel-bg;
+  overflow: hidden;
+}
+
+.crisps-select-popper .el-select-dropdown__item {
+  font-family: inherit;
+  font-size: 12.5px;
+  color: $c-text;
+}
+
+.crisps-select-popper .el-select-dropdown__item.is-hovering,
+.crisps-select-popper .el-select-dropdown__item:hover {
+  background: $c-option-hover-bg;
+}
+
+.crisps-select-popper .el-select-dropdown__item.is-selected {
+  color: $c-accent-text;
+  font-weight: 700;
+}
+
+/* 空列表 / 无数据文字也跟一下 */
+.crisps-select-popper .el-select-dropdown__empty {
+  color: $c-text-muted;
+}

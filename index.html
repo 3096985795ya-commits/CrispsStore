@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN" class="day">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <title>云边有个小卖部</title>
+    <script>
+      // 皮肤只认 <html> 上的 day / night 类名（色值见 src/assets/scss/variable.scss）。
+      // 在样式与 Vue 之前先把类名挂上，黑夜用户刷新时不会先闪一下白天。
+      try {
+        var skin = localStorage.getItem('crispsstore:skin') === 'night' ? 'night' : 'day'
+        document.documentElement.classList.remove('day', 'night')
+        document.documentElement.classList.add(skin)
+      } catch (error) {
+        /* localStorage 不可用时就用默认的 .day */
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

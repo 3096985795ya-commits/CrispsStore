@@ -1,0 +1,254 @@
+// ============================================================================
+// variable.scss —— 全局皮肤色板（白天 day / 黑夜 night）
+//
+// 规则：
+//   · 颜色值只写在「会被复用」的地方：同一个色值出现 ≥2 次才提成 $ 变量，
+//     只用一次的（比如白天正文色）直接在对照表里写值，少一层跳转
+//   · $shared / $day / $night 三张对照表，key 一一对应
+//   · @mixin theme-tokens 把对照表挂成 CSS 变量：--c-*（el 里的变成 --el-*）
+//
+// 组件里直接写 $c-xxx（= var(--c-xxx)），跟着 html.day / html.night 切换。
+// ============================================================================
+@use 'sass:map';
+
+// ------------------------------------------------- 基础色（被多处复用才提炼）
+$white: #ffffff;
+$white-95: rgba(255, 255, 255, 0.95);
+$white-60: rgba(255, 255, 255, 0.6);
+$white-55: rgba(255, 255, 255, 0.55);
+// 品牌蓝
+$blue-pale: #93c8ff;
+$blue: #4f9ff2;
+$blue-night: #6fb2ff;
+$blue-night-glow: rgba(111, 178, 255, 0.35);
+$red: #e2564f;
+// 黑夜文字（正文色和 Element Plus 正文色共用）
+$night-ink: #cfd9e8;
+$night-ink-fade: rgba(207, 217, 232, 0.45);
+// 白天面板 / 卡片的悬浮投影底色
+$day-shadow: rgba(58, 106, 168, 0.2);
+
+// ------------------------------------------------- 两套皮肤共用（不随皮肤变）
+$shared: (
+  "white": $white,
+  // 3D 场景的天空渐变
+  sky-day: linear-gradient(180deg, #87ceeb 0%, #93cbe9 14%, #a7cbd9 26%, #b7c1c7 34%, #b7c2c8 56%, #adb9c1 100%),
+  sky-night: linear-gradient(180deg, #03040a 0%, #070913 22%, #0a0a1a 34%, #0c0f1d 62%, #0e1224 100%),
+  // 蓝色按钮 / 选中态
+  accent-grad: linear-gradient(180deg, $blue-pale, $blue),
+  accent-grad-strong: linear-gradient(180deg, $blue-pale, #58a3f3),
+  accent-grad-soft: linear-gradient(180deg, #a8d4ff, #5aa6f5),
+  // 状态色
+  danger: #f56c6c,
+  danger-grad: linear-gradient(180deg, #ff9d8a, $red),
+  danger-glow: rgba(226, 86, 79, 0.45),
+  badge-bg: $red,
+  badge-shadow: 0 3px 8px rgba(84, 158, 240, 0.45),
+  check-grad: radial-gradient(circle at 35% 28%, #7df0a8, #2fc46b 70%),
+  check-shadow: (0 4px 10px rgba(22, 110, 64, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.7)),
+  // 蓝底元素上的一圈亮边
+  border-bright: $white-60,
+  // 图标投影 / 发光
+  icon-glow: drop-shadow(0 0 12px rgba(120, 175, 255, 0.68)),
+  icon-shadow-sm: drop-shadow(0 4px 10px rgba(4, 10, 22, 0.5)),
+  // 深色提示气泡（data-tip-theme="night"）：直接复用夜晚那套颜色
+  tip-night-bg: linear-gradient(180deg, rgba(32, 44, 74, 0.96), rgba(18, 26, 45, 0.96)),
+  tip-night-border: rgba(132, 172, 248, 0.28),
+  tip-night-shadow: (0 10px 24px rgba(3, 7, 16, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08)),
+  tip-night-text: #d6e2f5,
+);
+
+// ---------------------------------------------------------------- 白天
+$day: (
+  text: #2b4767,
+  text-strong: #24405f,
+  text-soft: #35567f,
+  text-muted: #5f7893,
+  text-faint: #5c7fa8,
+  text-on-accent: #0c2036,
+
+  border: rgba(120, 165, 225, 0.35),
+  border-soft: rgba(120, 165, 225, 0.22),
+  border-strong: rgba(120, 165, 225, 0.5),
+  border-hover: rgba(96, 150, 240, 0.55),
+  border-card: rgba(130, 175, 235, 0.35),
+
+  panel-bg: linear-gradient(180deg, $white-95, rgba(226, 238, 250, 0.95)),
+  panel-shadow: 0 18px 40px $day-shadow,
+  card-bg: linear-gradient(180deg, $white-95, rgba(214, 228, 243, 0.95)),
+  card-shadow: 0 6px 14px rgba(58, 106, 168, 0.16),
+  card-shadow-hover: 0 8px 18px $day-shadow,
+  glass-bg: $white-55,
+  glass-bg-soft: $white-60,
+  thumb-bg: $white-55,
+
+  accent: $blue,
+  accent-glow: rgba(84, 158, 240, 0.32),
+  accent-ring: 0 0 0 2px rgba(79, 159, 242, 0.35),
+  accent-text: #2b6fb8,
+  warm: #d4622f,
+
+  disabled-bg: rgba(140, 165, 195, 0.45),
+  disabled-text: rgba(35, 65, 100, 0.55),
+
+  tip-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(228, 239, 250, 0.96)),
+  tip-border: rgba(120, 165, 225, 0.45),
+  tip-shadow: (0 10px 24px rgba(58, 106, 168, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.9)),
+
+  scrollbar-thumb: rgba(120, 160, 220, 0.45),
+  scrollbar-thumb-hover: rgba(120, 160, 220, 0.75),
+  thumb-filter: drop-shadow(0 5px 10px rgba(35, 75, 135, 0.5)),
+  // el-select 下拉项悬停
+  option-hover-bg: rgba(96, 150, 220, 0.1),
+
+  // 夜空渐变那一层的透明度：白天 0 / 黑夜 1
+  sky-night-opacity: 0,
+
+  el: (
+    fill-color-blank: $white,
+    fill-color-light: #f5f7fa,
+    text-color-regular: #606266,
+    text-color-primary: #303133,
+    text-color-placeholder: #a8abb2,
+    border-color: #dcdfe6,
+    border-color-light: #e4e7ed,
+    border-color-hover: #c0c4cc,
+    color-primary: #409eff,
+  ),
+);
+
+// ---------------------------------------------------------------- 黑夜
+$night: (
+  text: $night-ink,
+  text-strong: #e2ebf8,
+  text-soft: #c2d1e6,
+  text-muted: #8394ab,
+  text-faint: #9db9da,
+  text-on-accent: #0a1524,
+
+  border: rgba(140, 175, 235, 0.18),
+  border-soft: rgba(140, 175, 235, 0.14),
+  border-strong: rgba(140, 175, 235, 0.35),
+  border-hover: rgba(150, 195, 255, 0.45),
+  border-card: rgba(140, 180, 250, 0.2),
+
+  panel-bg: linear-gradient(180deg, rgba(28, 39, 66, 0.95), rgba(16, 24, 40, 0.95)),
+  panel-shadow: 0 18px 40px rgba(4, 8, 16, 0.55),
+  card-bg: linear-gradient(180deg, rgba(50, 70, 112, 0.6), rgba(22, 32, 55, 0.7)),
+  card-shadow: 0 6px 14px rgba(4, 8, 16, 0.35),
+  card-shadow-hover: 0 10px 22px rgba(4, 8, 16, 0.45),
+  glass-bg: rgba(58, 78, 120, 0.7),
+  glass-bg-soft: rgba(20, 28, 46, 0.6),
+  thumb-bg: rgba(12, 20, 34, 0.6),
+
+  accent: $blue-night,
+  accent-glow: $blue-night-glow,
+  accent-ring: 0 0 0 2px $blue-night-glow,
+  accent-text: $blue-pale,
+  warm: #ffb27a,
+
+  disabled-bg: rgba(120, 140, 170, 0.35),
+  disabled-text: $night-ink-fade,
+
+  // 夜晚的提示气泡就是 $shared 里那套深色
+  tip-bg: map.get($shared, tip-night-bg),
+  tip-border: map.get($shared, tip-night-border),
+  tip-shadow: map.get($shared, tip-night-shadow),
+
+  scrollbar-thumb: rgba(150, 190, 255, 0.26),
+  scrollbar-thumb-hover: rgba(150, 190, 255, 0.5),
+  thumb-filter: drop-shadow(0 6px 10px rgba(2, 8, 20, 0.45)),
+  option-hover-bg: rgba(255, 255, 255, 0.06),
+
+  sky-night-opacity: 1,
+
+  el: (
+    fill-color-blank: rgba(255, 255, 255, 0.07),
+    fill-color-light: rgba(255, 255, 255, 0.1),
+    text-color-regular: $night-ink,
+    text-color-primary: #e6eefa,
+    text-color-placeholder: $night-ink-fade,
+    border-color: rgba(140, 175, 235, 0.28),
+    border-color-light: rgba(140, 175, 235, 0.22),
+    border-color-hover: rgba(140, 175, 235, 0.45),
+    color-primary: $blue-night,
+  ),
+);
+
+// --------------------------------------------- 把对照表挂成 CSS 变量
+// 普通 key → --c-key；el 里的 key → --el-key（Element Plus 用的名字）
+@mixin theme-tokens($map) {
+  @each $name, $value in $map {
+    @if $name == el {
+      @each $el-name, $el-value in $value {
+        --el-#{$el-name}: #{$el-value};
+      }
+    } @else {
+      --c-#{$name}: #{$value};
+    }
+  }
+}
+
+// --------------------------------------------- 组件里可用的 SCSS 变量别名
+// $c-xxx 的值就是 var(--c-xxx)，跟着 <html class="day|night"> 自动切换
+$c-text: var(--c-text);
+$c-text-strong: var(--c-text-strong);
+$c-text-soft: var(--c-text-soft);
+$c-text-muted: var(--c-text-muted);
+$c-text-faint: var(--c-text-faint);
+$c-text-on-accent: var(--c-text-on-accent);
+$c-white: var(--c-white);
+
+$c-border: var(--c-border);
+$c-border-soft: var(--c-border-soft);
+$c-border-strong: var(--c-border-strong);
+$c-border-hover: var(--c-border-hover);
+$c-border-card: var(--c-border-card);
+$c-border-bright: var(--c-border-bright);
+
+$c-panel-bg: var(--c-panel-bg);
+$c-panel-shadow: var(--c-panel-shadow);
+$c-card-bg: var(--c-card-bg);
+$c-card-shadow: var(--c-card-shadow);
+$c-card-shadow-hover: var(--c-card-shadow-hover);
+$c-glass-bg: var(--c-glass-bg);
+$c-glass-bg-soft: var(--c-glass-bg-soft);
+$c-thumb-bg: var(--c-thumb-bg);
+
+$c-accent: var(--c-accent);
+$c-accent-grad: var(--c-accent-grad);
+$c-accent-grad-strong: var(--c-accent-grad-strong);
+$c-accent-grad-soft: var(--c-accent-grad-soft);
+$c-accent-glow: var(--c-accent-glow);
+$c-accent-ring: var(--c-accent-ring);
+$c-accent-text: var(--c-accent-text);
+$c-warm: var(--c-warm);
+
+$c-danger: var(--c-danger);
+$c-danger-grad: var(--c-danger-grad);
+$c-danger-glow: var(--c-danger-glow);
+$c-badge-bg: var(--c-badge-bg);
+$c-badge-shadow: var(--c-badge-shadow);
+$c-check-grad: var(--c-check-grad);
+$c-check-shadow: var(--c-check-shadow);
+$c-disabled-bg: var(--c-disabled-bg);
+$c-disabled-text: var(--c-disabled-text);
+
+$c-tip-bg: var(--c-tip-bg);
+$c-tip-border: var(--c-tip-border);
+$c-tip-shadow: var(--c-tip-shadow);
+$c-tip-night-bg: var(--c-tip-night-bg);
+$c-tip-night-border: var(--c-tip-night-border);
+$c-tip-night-shadow: var(--c-tip-night-shadow);
+$c-tip-night-text: var(--c-tip-night-text);
+
+$c-scrollbar-thumb: var(--c-scrollbar-thumb);
+$c-scrollbar-thumb-hover: var(--c-scrollbar-thumb-hover);
+$c-icon-shadow-sm: var(--c-icon-shadow-sm);
+$c-icon-glow: var(--c-icon-glow);
+$c-thumb-filter: var(--c-thumb-filter);
+$c-option-hover-bg: var(--c-option-hover-bg);
+
+$c-sky-day: var(--c-sky-day);
+$c-sky-night: var(--c-sky-night);
+$c-sky-night-opacity: var(--c-sky-night-opacity);

@@ -1,0 +1,28 @@
+// ============================================================================
+// theme.scss —— 皮肤开关：把 variable.scss 里的对照表挂到 .day / .night 上
+//
+// 页面上只认这两个类名（由 src/stores/theme.js 负责切换）：
+//   <html class="day">    白天
+//   <html class="night">  黑夜
+//
+// 这里只做「挂载」，颜色本身全部写在 variable.scss
+// ============================================================================
+@use './variable.scss' as *;
+
+// 两套皮肤共用的颜色
+:root {
+  @include theme-tokens($shared);
+}
+
+// 白天：:root 兜底（JS 还没跑起来时先按白天显示）
+:root,
+.day {
+  @include theme-tokens($day);
+  color-scheme: light;
+}
+
+// 黑夜：只换颜色变量，其它样式不用动
+.night {
+  @include theme-tokens($night);
+  color-scheme: dark;
+}

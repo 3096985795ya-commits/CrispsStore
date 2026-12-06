@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "blender-wasm": {
+      "command": "D:\\nvm\\installs\\v24.20.0\\node.exe",
+      "args": [
+        "D:\\nvm\\installs\\v24.20.0\\node_modules\\@blackbelt-technology\\pi-dashboard-blender\\bin\\pi-blender",
+        "mcp"
+      ]
+    }
+  }
+}
