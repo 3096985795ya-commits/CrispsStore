@@ -16,6 +16,7 @@
  */
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { gridOverNodes, GRID_CELL } from './grid.js'
 import { prepareGlbHouseDoors } from './glbHouseDoors.js'
 
@@ -71,14 +72,17 @@ function loadJsModels(mods, list, add, options, skip) {
   list.value.sort((a, b) => a.key.localeCompare(b.key))
 }
 
-/** .glb 模型：名称读 userData.name，没写就用文件名 */
+/** .glb 模型：名称优先用 glTF 里写的 userData.name（extras），其次场景名，最后文件名 */
 async function loadGlbModels(files, list, add) {
   const loader = new GLTFLoader()
+  // glb 里的几何体用 EXT_meshopt_compression 压过（几 MB 降到几百 KB），
+  // 解码器是 three 自带的纯 JS 模块，不用另外放 .wasm 文件
+  loader.setMeshoptDecoder(MeshoptDecoder)
   for (const [path, url] of Object.entries(files)) {
     const key = keyOf(path, /\.glb$/i)
     try {
       const gltf = await loader.loadAsync(url)
-      const label = gltf.scene.userData?.name || key
+      const label = gltf.scene.userData?.name || gltf.scene.name || key
       gltf.scene.userData = { ...(gltf.scene.userData || {}), label }
       add(key, gltf.scene, label)
       list.value.push({ key, label })

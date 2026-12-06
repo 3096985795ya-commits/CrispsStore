@@ -76,26 +76,35 @@ export function createFurniturePlacement({
   const lastValid = new THREE.Vector3()
 
   /* ------------------------------------------------------------ 材质染色 */
-  /** 取一个物件里所有带 emissive 的材质（放置时已 clone，互不影响） */
+  /**
+   * 取一个物件里所有带 emissive 的材质（放置时已 clone，互不影响），
+   * 顺手记下原本的自发光：取消选中时还原，带发光的模型（比如樱花树）不会变成死黑
+   */
   function collectMats(root) {
-    const set = new Set()
+    const seen = new Set()
+    const list = []
     root.traverse((o) => {
       if (!o.isMesh) return
-      const list = Array.isArray(o.material) ? o.material : [o.material]
-      for (const m of list) if (m?.emissive) set.add(m)
+      const mats = Array.isArray(o.material) ? o.material : [o.material]
+      for (const m of mats) {
+        if (!m?.emissive || seen.has(m)) continue
+        seen.add(m)
+        list.push({ mat: m, emissive: m.emissive.clone(), intensity: m.emissiveIntensity })
+      }
     })
-    return [...set]
+    return list
   }
 
   function tintItem(item, hex, intensity = 0.3) {
     if (!item) return
-    for (const m of item.mats) {
+    for (const entry of item.mats) {
       if (hex === null) {
-        m.emissive.setHex(0x000000)
-        m.emissiveIntensity = 0
+        // 取消选中：回到模型本来的自发光（不是一律清零）
+        entry.mat.emissive.copy(entry.emissive)
+        entry.mat.emissiveIntensity = entry.intensity
       } else {
-        m.emissive.setHex(hex)
-        m.emissiveIntensity = intensity
+        entry.mat.emissive.setHex(hex)
+        entry.mat.emissiveIntensity = intensity
       }
     }
   }
@@ -144,7 +153,11 @@ export function createFurniturePlacement({
     return gridInRect(base, limit, GRID_CELL.furniture)
   }
 
-  /** 量一下物件相对自身原点的水平包围盒（旋转后要重新量） */
+  /**
+   * 量一下物件相对自身原点的水平包围盒（旋转后要重新量）。
+   * 占格就是这么一大块：实例化网格（InstancedMesh，成片的叶子 / 花）也算在内，
+   * Box3 对 InstancedMesh 用的是它自己的 boundingBox，不用逐实例扫。
+   */
   function measureFootprint(item) {
     item.holder.updateWorldMatrix(true, true)
     const box = new THREE.Box3().setFromObject(item.holder)
@@ -202,7 +215,7 @@ export function createFurniturePlacement({
     const indoor = areaAt(x, z) === 'indoor'
     const level = indoor ? levelOf(x, z, item.holder.position.y) : -1
     if (active < 0) {
-      // 没有楼层概念（比如没有任何 plane_layer 的模型）：室内 / 室外按矩形兑底
+      // 没有楼层概念（比如没有任何 plane_layer 的模型）：室内 / 室外按矩形兜底
       return { kind: indoor ? 'indoor' : 'outdoor', level: -1 }
     }
     if (indoor) {
